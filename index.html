@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+‎<html lang="ru">
+‎<head>
+‎<meta charset="UTF-8">
+‎<meta name="viewport" content="width=device-width, initial-scale=1">
+‎<title>Сравнение смартфонов</title>
+‎<style>
+‎  *{box-sizing:border-box;margin:0;padding:0}
+‎  body{font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#0f1216;color:#e6e9ee;line-height:1.5;padding:24px 16px 60px}
+‎  .wrap{max-width:1100px;margin:0 auto}
+‎  h1{font-size:26px;margin-bottom:4px}
+‎  .sub{color:#8b95a5;font-size:14px;margin-bottom:24px}
+‎  .bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+‎  .bar h2{font-size:16px;color:#c7cfdb}
+‎  .counter{font-size:13px;color:#8b95a5}
+‎  .reset{background:#1c2229;color:#c7cfdb;border:1px solid #2a313b;padding:7px 14px;border-radius:9px;cursor:pointer;font-size:13px}
+‎  .reset:hover{background:#232a33}
+‎
+‎  /* селектор телефонов */
+‎  .selector{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin-bottom:28px}
+‎  .phone-card{display:flex;align-items:center;gap:10px;background:#171b21;border:1px solid #262c35;border-radius:12px;padding:10px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit;transition:.15s}
+‎  .phone-card:hover:not(:disabled){border-color:#3a4a63;background:#1b2028}
+‎  .phone-card.on{border-color:#4f8cff;background:#182436}
+‎  .phone-card:disabled{opacity:.45;cursor:not-allowed}
+‎  .avatar{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:16px;color:#fff;flex:none}
+‎  .avatar.sm{width:28px;height:28px;font-size:14px;border-radius:8px}
+‎  .pc-info{display:flex;flex-direction:column;min-width:0;flex:1}
+‎  .pc-info b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+‎  .pc-info small{color:#8b95a5;font-size:12px}
+‎  .check{font-size:16px;color:#4f8cff;font-weight:700;width:18px;text-align:center}
+‎
+‎  /* таблица */
+‎  .table-wrap{overflow-x:auto;border:1px solid #262c35;border-radius:16px;background:#171b21}
+‎  table{border-collapse:collapse;width:100%;min-width:620px}
+‎  th,td{padding:12px 14px;text-align:left;border-bottom:1px solid #222831;font-size:14px;white-space:nowrap}
+‎  tbody tr:last-child td{border-bottom:none}
+‎  thead th{background:#1c2229;vertical-align:top}
+‎  .spec-col{position:sticky;left:0;background:#171b21;z-index:2;color:#8b95a5;min-width:180px}
+‎  thead .spec-col{background:#1c2229;z-index:3}
+‎  .phone-col{min-width:150px}
+‎  .th-inner{display:flex;align-items:center;gap:8px}
+‎  .th-inner>div{display:flex;flex-direction:column;line-height:1.25}
+‎  .th-inner b{font-size:12px;color:#8b95a5;font-weight:600}
+‎  .th-inner span{font-size:13px}
+‎  .rm{margin-left:auto;background:none;border:none;color:#5d6878;font-size:18px;cursor:pointer;line-height:1;padding:2px 6px;border-radius:6px}
+‎  .rm:hover{color:#ff9b9b;background:#2a1d1d}
+‎  td.best{color:#6ee7a8;font-weight:600;background:rgba(46,160,100,.13)}
+‎  td.worst{color:#ff9b9b;background:rgba(180,60,60,.12)}
+‎  .empty{padding:40px 20px;text-align:center;color:#8b95a5;font-size:14px}
+‎  footer{margin-top:20px;color:#5d6878;font-size:12px}
+‎</style>
+‎</head>
+‎<body>
+‎<div class="wrap">
+‎  <h1>📱 Сравнение смартфонов</h1>
+‎  <p class="sub">Выберите до 4 устройств — лучшие значения подсветятся зелёным, худшие красным.</p>
+‎
+‎  <div class="bar">
+‎    <h2>Выберите телефоны</h2>
+‎    <div style="display:flex;gap:10px;align-items:center">
+‎      <span class="counter" id="counter"></span>
+‎      <button class="reset" id="reset">Сбросить</button>
+‎    </div>
+‎  </div>
+‎  <div class="selector" id="selector"></div>
+‎
+‎  <div id="comparison"></div>
+‎  <footer>Демо-данные. Значения AnTuTu и цен приблизительные.</footer>
+‎</div>
+‎
+‎<script>
+‎const PHONES = [
+‎  {id:'ip16pm', brand:'Apple',   name:'iPhone 16 Pro Max', color:'#5b5b60', price:139990, year:2024, displaySize:6.9,  refresh:120, chipset:'Apple A18 Pro',        antutu:1780000, ram:8,  storage:256, battery:4685, charging:30,  mainCam:48,  ultraCam:48, teleCam:12, selfie:12, weight:227, ip:'IP68', os:'iOS 18',       nfc:true,  esim:true},
+‎  {id:'s25u',   brand:'Samsung', name:'Galaxy S25 Ultra',  color:'#1a3a6b', price:149990, year:2025, displaySize:6.9,  refresh:120, chipset:'Snapdragon 8 Elite',   antutu:2600000, ram:12, storage:256, battery:5000, charging:45,  mainCam:200, ultraCam:50, teleCam:50, selfie:12, weight:218, ip:'IP68', os:'Android 15',   nfc:true,  esim:true},
+‎  {id:'pixel9p',brand:'Google',  name:'Pixel 9 Pro',        color:'#2f6f4f', price:109990, year:2024, displaySize:6.3,  refresh:120, chipset:'Tensor G4',            antutu:1150000, ram:16, storage:128, battery:4700, charging:27,  mainCam:50,  ultraCam:48, teleCam:48, selfie:42, weight:199, ip:'IP68', os:'Android 15',   nfc:true,  esim:true},
+‎  {id:'mi15p',  brand:'Xiaomi',  name:'15 Pro',             color:'#b34a1e', price:99990,  year:2024, displaySize:6.73, refresh:120, chipset:'Snapdragon 8 Elite',   antutu:2500000, ram:12, storage:256, battery:6100, charging:90,  mainCam:50,  ultraCam:50, teleCam:50, selfie:32, weight:213, ip:'IP68', os:'HyperOS',      nfc:true,  esim:true},
+‎  {id:'op13',   brand:'OnePlus', name:'13',                 color:'#8a1f1f', price:89990,  year:2025, displaySize:6.82, refresh:120, chipset:'Snapdragon 8 Elite',   antutu:2550000, ram:12, storage:256, battery:6000, charging:100, mainCam:50,  ultraCam:50, teleCam:50, selfie:32, weight:210, ip:'IP69', os:'OxygenOS',     nfc:true,  esim:true},
+‎  {id:'s24',    brand:'Samsung', name:'Galaxy S24',         color:'#1a3a6b', price:74990,  year:2024, displaySize:6.2,  refresh:120, chipset:'Exynos 2400',          antutu:1600000, ram:8,  storage:128, battery:4000, charging:25,  mainCam:50,  ultraCam:12, teleCam:10, selfie:12, weight:167, ip:'IP68', os:'Android 14',   nfc:true,  esim:true},
+‎  {id:'ip16',   brand:'Apple',   name:'iPhone 16',          color:'#5b5b60', price:89990,  year:2024, displaySize:6.1,  refresh:60,  chipset:'Apple A18',            antutu:1550000, ram:8,  storage:128, battery:3561, charging:25,  mainCam:48,  ultraCam:12, teleCam:0,  selfie:12, weight:170, ip:'IP68', os:'iOS 18',       nfc:true,  esim:true},
+‎  {id:'rn14p',  brand:'Xiaomi',  name:'Redmi Note 14 Pro',  color:'#b34a1e', price:29990,  year:2024, displaySize:6.67, refresh:120, chipset:'Dimensity 7300 Ultra', antutu:700000,  ram:8,  storage:256, battery:5500, charging:45,  mainCam:200, ultraCam:8,  teleCam:2,  selfie:20, weight:180, ip:'IP64', os:'Android 14',   nfc:true,  esim:false},
+‎  {id:'gt7p',   brand:'Realme',  name:'GT 7 Pro',           color:'#c2a21a', price:79990,  year:2024, displaySize:6.78, refresh:120, chipset:'Snapdragon 8 Elite',   antutu:2600000, ram:12, storage:256, battery:5800, charging:120, mainCam:50,  ultraCam:8,  teleCam:50, selfie:16, weight:223, ip:'IP69', os:'Android 15',   nfc:true,  esim:true},
+‎  {id:'a56',    brand:'Samsung', name:'Galaxy A56',         color:'#1a3a6b', price:39990,  year:2025, displaySize:6.7,  refresh:120, chipset:'Exynos 1580',          antutu:850000,  ram:8,  storage:128, battery:5000, charging:45,  mainCam:50,  ultraCam:12, teleCam:5,  selfie:12, weight:198, ip:'IP67', os:'Android 15',   nfc:true,  esim:true}
+‎];
+‎
+‎const SPECS = [
+‎  {key:'price',       label:'Цена, ₽',              compare:'low',  format:v=>v.toLocaleString('ru-RU')+' ₽'},
+‎  {key:'year',        label:'Год выхода',            compare:'high'},
+‎  {key:'displaySize', label:'Диагональ, ″',          compare:'high'},
+‎  {key:'refresh',     label:'Частота экрана, Гц',    compare:'high'},
+‎  {key:'chipset',     label:'Процессор',             compare:null},
+‎  {key:'antutu',      label:'AnTuTu, баллы',         compare:'high', format:v=>v.toLocaleString('ru-RU')},
+‎  {key:'ram',         label:'ОЗУ, ГБ',               compare:'high'},
+‎  {key:'storage',     label:'Память, ГБ',            compare:'high'},
+‎  {key:'battery',     label:'Батарея, мА·ч',         compare:'high'},
+‎  {key:'charging',    label:'Зарядка, Вт',           compare:'high'},
+‎  {key:'mainCam',     label:'Основная камера, МП',   compare:'high'},
+‎  {key:'ultraCam',    label:'Ультраширик, МП',       compare:'high'},
+‎  {key:'teleCam',     label:'Телефото, МП',          compare:'high'},
+‎  {key:'selfie',      label:'Фронтальная, МП',       compare:'high'},
+‎  {key:'weight',      label:'Вес, г',                compare:'low'},
+‎  {key:'ip',          label:'Защита',                compare:null},
+‎  {key:'os',          label:'ОС',                    compare:null},
+‎  {key:'nfc',         label:'NFC',                   compare:null},
+‎  {key:'esim',        label:'eSIM',                  compare:null}
+‎];
+‎
+‎const MAX = 4;
+‎const STORAGE_KEY = 'phone_compare_picked';
+‎const DEFAULT_PICKED = ['ip16pm', 's25u'];
+‎
+‎function loadPicked(){
+‎  try {
+‎    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+‎    if (Array.isArray(saved)) {
+‎      const validIds = new Set(PHONES.map(p => p.id));
+‎      return saved.filter(id => validIds.has(id)).slice(0, MAX);
+‎    }
+‎  } catch (e) {}
+‎  return [...DEFAULT_PICKED];
+‎}
+‎
+‎let picked = loadPicked();
+‎
+‎const $sel = document.getElementById('selector');
+‎const $cmp = document.getElementById('comparison');
+‎const $counter = document.getElementById('counter');
+‎
+‎function savePicked(){
+‎  try {
+‎    localStorage.setItem(STORAGE_KEY, JSON.stringify(picked));
+‎  } catch (e) {}
+‎}
+‎
+‎function cellValue(p, spec){
+‎  const v = p[spec.key];
+‎  if (v === null || v === undefined || v === 0) return '—';
+‎  if (typeof v === 'boolean') return v ? '✓' : '✗';
+‎  if (spec.format) return spec.format(v);
+‎  return String(v);
+‎}
+‎
+‎function renderSelector(){
+‎  const limitReached = picked.length >= MAX;
+‎  $sel.innerHTML = PHONES.map(p=>{
+‎    const on = picked.includes(p.id);
+‎    const disabled = !on && limitReached;
+‎    return `<button class="phone-card ${on?'on':''}" data-id="${p.id}" ${disabled?'disabled':''}>
+‎      <span class="avatar" style="background:${p.color}">${p.brand[0]}</span>
+  
